@@ -24,6 +24,8 @@ export const config = {
   supabaseUrl: required("SUPABASE_URL"),
   serviceRoleKey: required("SUPABASE_SERVICE_ROLE_KEY"),
   allowedSpaceIds: new Set(allowedIds),
+  indexeaUserName: process.env.DEPOF_INDEXEA_USER_NAME?.trim() || "",
+  indexeaApiUrl: process.env.DEPOF_INDEXEA_API_URL?.trim() || "https://depof.lovable.app/api/public/indexea",
 };
 
 if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
