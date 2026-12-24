@@ -21,8 +21,9 @@ server.registerTool("indexea_una_web", {
   inputSchema: {
     space_id: z.string().uuid(),
     action: z.enum(["request", "status"]).default("request"),
+    user_name: z.string().min(1).max(120).optional(),
   },
-}, async ({ space_id, action }) => result(await indexea(space_id, action)));
+}, async ({ space_id, action, user_name }) => result(await indexea(space_id, action, user_name)));
 
 server.registerTool("list_spaces", {
   description: "List only the Depof spaces explicitly allowed for this MCP server token.",
