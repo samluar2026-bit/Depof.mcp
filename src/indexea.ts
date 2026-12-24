@@ -3,13 +3,13 @@ import { getSpace } from "./depof.js";
 
 type IndexeaAction = "request" | "status";
 
-export async function indexea(spaceId: string, action: IndexeaAction) {
+export async function indexea(spaceId: string, action: IndexeaAction, userName?: string) {
   // Respect the MCP server's explicit space allowlist before contacting Depof.
   await getSpace(spaceId);
 
-  if (!config.indexeaUserName) {
-    throw new Error("Indexea MCP is not configured: set DEPOF_INDEXEA_USER_NAME on the server.");
-  }
+  const space = await getSpace(spaceId);
+  const requesterName = userName?.trim() || space.owner_name;
+  if (!requesterName) throw new Error("No se pudo identificar al usuario de Depof. Indica user_name en la herramienta.");
 
   const response = await fetch(config.indexeaApiUrl, {
     method: "POST",
@@ -17,7 +17,7 @@ export async function indexea(spaceId: string, action: IndexeaAction) {
     body: JSON.stringify({
       action,
       space_id: spaceId,
-      user_name: config.indexeaUserName,
+      user_name: requesterName,
     }),
     signal: AbortSignal.timeout(15_000),
   });
