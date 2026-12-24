@@ -5,6 +5,7 @@ import { z } from "zod";
 import { config } from "./config.js";
 import { createFile, deleteFile, editFile, getSpace, listFiles, listSpaces, readFile } from "./depof.js";
 import { requireBearerToken } from "./security.js";
+import { indexea } from "./indexea.js";
 
 const server = new McpServer({
   name: "depof-mcp",
@@ -14,6 +15,14 @@ const server = new McpServer({
 function result(value: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] };
 }
+
+server.registerTool("indexea_una_web", {
+  description: "Solicita la indexación de la web publicada de un espacio autorizado o consulta el estado de su solicitud. Solo funciona para el usuario configurado en el servidor y espacios incluidos en la lista autorizada; el servidor de Depof valida que sea propietario o colaborador aprobado.",
+  inputSchema: {
+    space_id: z.string().uuid(),
+    action: z.enum(["request", "status"]).default("request"),
+  },
+}, async ({ space_id, action }) => result(await indexea(space_id, action)));
 
 server.registerTool("list_spaces", {
   description: "List only the Depof spaces explicitly allowed for this MCP server token.",
